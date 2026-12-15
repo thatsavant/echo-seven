@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 440" width="1600" height="440" role="img" aria-label="Echo Seven — Antarctic Expedition">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#030408"/>
+      <stop offset="0.62" stop-color="#070b14"/>
+      <stop offset="1" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00fbff"/>
+      <stop offset="0.45" stop-color="#b537f2"/>
+      <stop offset="1" stop-color="#ff2a6d"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1120"/>
+      <stop offset="1" stop-color="#030408"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#00fbff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#00fbff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="80" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40H80M40 0V40" fill="none" stroke="#00fbff" stroke-opacity="0.22" stroke-width="1"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 2H4" stroke="#000" stroke-opacity="0.25" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="440" fill="url(#sky)"/>
+  <circle cx="1120" cy="252" r="330" fill="url(#glow)"/>
+  <g opacity="0.9">
+    <circle cx="1120" cy="252" r="150" fill="url(#sun)"/>
+    <rect x="960" y="250" width="320" height="6" fill="#070b14"/>
+    <rect x="960" y="270" width="320" height="10" fill="#070b14"/>
+    <rect x="960" y="296" width="320" height="14" fill="#070b14"/>
+    <rect x="960" y="328" width="320" height="18" fill="#070b14"/>
+  </g>
+  <path d="M0 318 L120 270 L210 306 L330 232 L430 294 L540 250 L650 310 L760 264 L880 314 L1000 276 L1120 316 L1250 250 L1370 302 L1480 262 L1600 310 L1600 440 L0 440 Z" fill="#070b14" stroke="#00fbff" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M0 350 L160 320 L300 346 L470 312 L640 350 L800 322 L980 356 L1160 326 L1340 354 L1600 330 L1600 440 L0 440 Z" fill="url(#ice)"/>
+  <path d="M0 352 H1600" stroke="#ff2a6d" stroke-width="2" opacity="0.8"/>
+  <rect x="0" y="352" width="1600" height="88" fill="url(#grid)" opacity="0.45"/>
+  <g transform="translate(310 138) rotate(-8)">
+    <path d="M0 18 L128 0 L172 16 L128 24 Z" fill="#c9d4e8" opacity="0.9"/>
+    <path d="M70 12 L70 -34 L98 -34 L98 14 Z" fill="#c9d4e8" opacity="0.75"/>
+    <path d="M72 2 L24 -6 L24 2 L72 10 Z" fill="#00fbff" opacity="0.8"/>
+    <path d="M108 10 L156 4 L156 10 L108 18 Z" fill="#ff2a6d" opacity="0.8"/>
+  </g>
+  <g fill="none" stroke="#00fbff" stroke-opacity="0.6" stroke-width="2">
+    <path d="M34 34 h30 M34 34 v30"/>
+    <path d="M1566 34 h-30 M1566 34 v30"/>
+    <path d="M34 406 h30 M34 406 v-30"/>
+    <path d="M1566 406 h-30 M1566 406 v-30"/>
+  </g>
+  <text x="74" y="196" font-family="Orbitron, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="94" letter-spacing="6" fill="#f4f8ff">ECHO</text>
+  <text x="420" y="196" font-family="Orbitron, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="94" fill="#ff2a6d">//</text>
+  <text x="552" y="196" font-family="Orbitron, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="94" letter-spacing="6" fill="none" stroke="#00fbff" stroke-width="2.5">SEVEN</text>
+  <text x="80" y="252" font-family="'JetBrains Mono', Consolas, monospace" font-size="20" letter-spacing="7" fill="#00fbff">ANTARCTIC EXPEDITION</text>
+  <text x="80" y="288" font-family="Rajdhani, 'Segoe UI', Arial, sans-serif" font-size="24" fill="#c9d4e8">A single-file 3D flight into the legend of Byrd's missing diary.</text>
+  <rect width="1600" height="440" fill="url(#scan)" opacity="0.35"/>
+</svg>

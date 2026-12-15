@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Echo Seven — Antarctic Expedition</title>
+<meta name="description" content="Echo Seven is a single-file 3D Antarctic expedition game. Fly out of Polar Base, tune the receiver, and follow a voice through the ice.">
+<meta name="theme-color" content="#030408">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23030408'/%3E%3Cpath d='M14 46 L28 18 M26 46 L40 18' stroke='%2300fbff' stroke-width='6'/%3E%3Cpath d='M36 46 L50 18' stroke='%23ff2a6d' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#030408; --panel:#070b14; --raise:#0b1120;
+  --cyan:#00fbff; --magenta:#ff2a6d; --purple:#b537f2;
+  --yellow:#fcee0a; --green:#00ff9f;
+  --text:#c9d4e8; --bright:#f4f8ff; --dim:#8fa0bd;
+  --line:rgba(0,251,255,.18); --line-soft:rgba(201,212,232,.12);
+  --edge:clamp(18px,4vw,64px);
+  --mono:'JetBrains Mono',Consolas,monospace;
+  --display:'Orbitron','Segoe UI',Arial,sans-serif;
+  --body:'Rajdhani','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; background:var(--ink); color:var(--text);
+  font-family:var(--body); font-size:clamp(17px,1.25vw,20px); line-height:1.55;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+img,svg{max-width:100%}
+a{color:var(--cyan); text-decoration:none}
+a:hover{text-decoration:underline; text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--yellow); outline-offset:4px}
+::selection{background:var(--cyan); color:var(--ink)}
+.skip{position:absolute; left:12px; top:-60px; z-index:100; background:var(--cyan); color:var(--ink); padding:10px 16px; font-family:var(--mono); font-weight:700; transition:top .15s}
+.skip:focus{top:12px}
+.wrap{width:min(1180px,100% - var(--edge)*2); margin-inline:auto}
+
+/* atmosphere */
+.atmo{position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(60% 45% at 78% 18%, rgba(0,251,255,.10), transparent 70%),
+    radial-gradient(45% 35% at 12% 42%, rgba(181,55,242,.10), transparent 70%),
+    radial-gradient(40% 30% at 60% 92%, rgba(255,42,109,.07), transparent 70%),
+    var(--ink);
+}
+.atmo::after{content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;
+}
+
+/* header */
+header{position:sticky; top:0; z-index:50; backdrop-filter:blur(10px);
+  background:rgba(3,4,8,.78); border-bottom:1px solid var(--line)}
+.nav{display:flex; align-items:center; gap:28px; min-height:68px}
+.lockup{font-family:var(--display); font-weight:900; font-size:20px; letter-spacing:.12em; color:var(--bright); display:inline-flex; align-items:center; gap:10px; white-space:nowrap}
+.lockup:hover{text-decoration:none}
+.lockup .slashes{color:var(--magenta); letter-spacing:0}
+.lockup .suffix{color:var(--cyan); text-shadow:0 0 14px rgba(0,251,255,.45)}
+.nav .links{display:flex; gap:26px; margin-left:auto; align-items:center}
+.nav .links a:not(.btn){font-family:var(--mono); font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim)}
+.nav .links a:not(.btn):hover{color:var(--cyan); text-decoration:none}
+.nav .links a[aria-current="true"]{color:var(--text)}
+
+.btn{display:inline-flex; align-items:center; gap:12px; font-family:var(--mono); font-weight:700; font-size:13px; letter-spacing:.14em; text-transform:uppercase; padding:14px 22px; border-radius:4px; border:1px solid transparent; cursor:pointer; transition:transform .16s, box-shadow .16s, background .16s, border-color .16s}
+.btn:hover{text-decoration:none}
+.btn-primary{background:var(--cyan); color:var(--ink); box-shadow:0 0 0 1px rgba(0,251,255,.25), 0 8px 34px rgba(0,251,255,.22)}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 0 0 1px rgba(0,251,255,.4), 0 10px 42px rgba(0,251,255,.32)}
+.btn-ghost{border-color:rgba(0,251,255,.45); color:var(--cyan); background:rgba(0,251,255,.04)}
+.btn-ghost:hover{background:rgba(0,251,255,.10); transform:translateY(-2px)}
+.btn-sm{padding:10px 16px; font-size:12px}
+
+/* hero */
+.hero{position:relative; padding:clamp(48px,7vw,96px) 0 clamp(56px,7vw,92px); overflow:hidden}
+.hero::before{content:""; position:absolute; left:0; right:0; bottom:-2px; height:46%; z-index:-1;
+  background:linear-gradient(to bottom, transparent, rgba(0,251,255,.05));
+  border-top:1px solid rgba(255,42,109,.35);
+  mask-image:linear-gradient(to bottom, transparent, #000 22%);
+}
+.hero-grid{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); gap:clamp(28px,4vw,64px); align-items:center}
+.eyebrow{display:flex; align-items:center; gap:14px; font-family:var(--mono); font-size:12.5px; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:var(--cyan); margin:0 0 18px}
+.eyebrow::before{content:""; width:34px; height:1px; background:var(--cyan); box-shadow:0 0 10px var(--cyan)}
+h1{font-family:var(--display); font-weight:900; font-size:clamp(3.2rem,9.2vw,7.4rem); line-height:.92; letter-spacing:.02em; margin:0 0 22px; color:var(--bright)}
+h1 .slash{color:var(--magenta); display:inline-block; transform:translateY(-.02em)}
+h1 .outline{display:block; color:transparent; -webkit-text-stroke:1.5px var(--cyan); text-shadow:0 0 34px rgba(0,251,255,.25)}
+.lede{font-size:clamp(1.08rem,1.5vw,1.3rem); max-width:46ch; margin:0 0 30px; color:var(--text)}
+.lede strong{color:var(--bright); font-weight:600}
+.actions{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:28px}
+.chip{display:inline-flex; align-items:center; gap:10px; font-family:var(--mono); font-size:12px; letter-spacing:.1em; color:var(--dim); border:1px solid var(--line-soft); border-radius:4px; padding:8px 12px; background:rgba(7,11,20,.6)}
+.chip i{color:var(--cyan)}
+.chip b{color:var(--text); font-weight:500}
+
+/* record panel */
+.hud{position:relative; background:linear-gradient(180deg, rgba(11,17,32,.92), rgba(7,11,20,.92)); border:1px solid var(--line); border-radius:6px; padding:22px 22px 18px; box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.hud::before,.hud::after{content:""; position:absolute; width:18px; height:18px; border:2px solid var(--cyan); pointer-events:none}
+.hud::before{top:-3px; left:-3px; border-right:0; border-bottom:0}
+.hud::after{bottom:-3px; right:-3px; border-left:0; border-top:0}
+.hud-top{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line-soft); margin-bottom:14px}
+.hud-top span:first-child{font-family:var(--mono); font-size:11.5px; letter-spacing:.2em; color:var(--cyan); text-transform:uppercase}
+.hud-top span:last-child{font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--dim)}
+.hud h2{font-family:var(--display); font-size:clamp(1.3rem,2vw,1.65rem); font-weight:700; letter-spacing:.04em; margin:0 0 4px; color:var(--bright)}
+.hud p{font-size:.95rem; color:var(--dim); margin:0 0 16px}
+.chapters{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:2px 20px}
+.chapters li{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:12px; letter-spacing:.06em; padding:8px 0; border-bottom:1px dashed rgba(201,212,232,.10); color:var(--text)}
+.chapters .num{color:var(--magenta); font-weight:700; width:20px}
+.chapters .tick{margin-left:auto; color:var(--cyan); font-size:10px; opacity:.75}
+.hud-foot{margin-top:14px; padding-top:12px; border-top:1px solid var(--line-soft); font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--dim); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+
+/* sections */
+section.block{padding:clamp(52px,6.5vw,92px) 0; border-top:1px solid var(--line-soft)}
+h2.title{font-family:var(--display); font-weight:700; font-size:clamp(1.7rem,3.4vw,2.7rem); letter-spacing:.02em; line-height:1.05; margin:0 0 18px; color:var(--bright)}
+h2.title em{font-style:normal; color:var(--cyan); text-shadow:0 0 22px rgba(0,251,255,.28)}
+.two-col{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:clamp(28px,5vw,72px); align-items:start}
+.copy p{max-width:62ch; margin:0 0 16px}
+.copy p:last-child{margin-bottom:0}
+.callout{border-left:2px solid var(--magenta); background:rgba(255,42,109,.06); padding:16px 20px; border-radius:0 4px 4px 0; font-size:.95rem; margin-top:24px; max-width:64ch}
+.callout strong{color:var(--bright)}
+
+.facts{border-top:1px solid var(--line); margin:0}
+.facts div{display:grid; grid-template-columns:130px 1fr; gap:16px; padding:13px 0; border-bottom:1px solid var(--line-soft); font-size:.95rem}
+.facts dt{font-family:var(--mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); padding-top:3px}
+.facts dd{margin:0; color:var(--text)}
+.facts dd b{color:var(--bright); font-weight:600}
+
+/* feature rows */
+.features{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 32px; margin-top:38px}
+.feature{padding:22px 0 26px; border-top:1px solid var(--line); position:relative}
+.feature::before{content:""; position:absolute; top:-1px; left:0; width:44px; height:1px; background:var(--cyan); box-shadow:0 0 12px var(--cyan)}
+.feature .no{font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--magenta); display:block; margin-bottom:12px}
+.feature h3{font-family:var(--display); font-size:1.02rem; font-weight:700; letter-spacing:.05em; margin:0 0 8px; color:var(--bright); text-transform:uppercase; display:flex; align-items:center; gap:10px}
+.feature h3 i{color:var(--cyan); font-size:.9rem}
+.feature p{margin:0; font-size:.97rem; color:var(--text)}
+
+/* controls */
+.controls{width:100%; border-collapse:collapse; margin-top:30px; font-size:.98rem}
+.controls caption{text-align:left; font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); padding-bottom:10px}
+.controls th{text-align:left; font-family:var(--mono); font-weight:500; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); padding:10px 14px 10px 0; border-bottom:1px solid var(--line)}
+.controls td{padding:12px 14px 12px 0; border-bottom:1px solid var(--line-soft); vertical-align:top}
+.controls td:first-child{color:var(--bright); font-weight:600; width:34%}
+kbd{font-family:var(--mono); font-size:.82em; font-weight:500; background:var(--raise); border:1px solid rgba(201,212,232,.22); border-bottom-width:2px; border-radius:4px; padding:2px 7px; margin:0 2px 2px 0; display:inline-block; color:var(--bright); white-space:nowrap}
+.more-controls{margin-top:22px; display:grid; grid-template-columns:1fr 1fr; gap:14px 28px; font-size:.95rem; color:var(--dim)}
+.more-controls b{color:var(--text); font-weight:600}
+
+/* model */
+.model-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(28px,5vw,64px); align-items:start}
+.model-card{position:relative; background:linear-gradient(180deg, rgba(11,17,32,.9), rgba(7,11,20,.9)); border:1px solid var(--line); border-radius:6px; padding:24px}
+.model-card .eyebrow{margin-bottom:14px}
+.model-card .id{font-family:var(--mono); font-size:1.05rem; color:var(--cyan); margin-bottom:18px; display:block}
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:4px; overflow:hidden; margin-bottom:20px}
+.stat{background:var(--panel); padding:14px 16px}
+.stat .k{display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); margin-bottom:4px}
+.stat .v{font-family:var(--display); font-weight:700; font-size:1.02rem; color:var(--bright)}
+.src{font-family:var(--mono); font-size:11.5px; letter-spacing:.06em; color:var(--dim); line-height:1.7}
+.src a{color:var(--cyan)}
+.tag{display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); background:var(--cyan); border-radius:3px; padding:3px 7px; margin-right:6px; font-weight:700}
+.note{font-size:.93rem; color:var(--dim); border-top:1px solid var(--line-soft); padding-top:14px; margin-top:18px}
+
+/* footer */
+footer{border-top:1px solid var(--line); padding:36px 0 44px; font-size:.92rem; color:var(--dim)}
+.foot{display:flex; flex-wrap:wrap; gap:20px 40px; justify-content:space-between; align-items:flex-start}
+.foot p{margin:0; max-width:70ch}
+.foot nav{display:flex; gap:20px; flex-wrap:wrap}
+.foot nav a{font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase}
+
+/* reveal */
+.reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important; transition:none!important}
+  .reveal{opacity:1; transform:none}
+}
+
+@media (max-width:960px){
+  .hero-grid,.two-col,.model-grid{grid-template-columns:1fr}
+  .features{grid-template-columns:1fr 1fr}
+  .hud{max-width:560px}
+}
+@media (max-width:720px){
+  .nav{flex-wrap:wrap; gap:12px; padding:12px 0}
+  .nav .links{margin-left:0; width:100%; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  .nav .links a:not(.btn){font-size:11px; letter-spacing:.1em}
+  .features{grid-template-columns:1fr}
+  .chapters{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .more-controls{grid-template-columns:1fr}
+  .facts div{grid-template-columns:100px 1fr}
+  .actions .btn{width:100%; justify-content:center}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="atmo" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="lockup" href="#top" aria-label="Echo Seven home">ECHO <span class="slashes">//</span> <span class="suffix">SEVEN</span></a>
+    <nav class="links" aria-label="Primary">
+      <a href="#flight">The flight</a>
+      <a href="#log">The log</a>
+      <a href="#controls">Controls</a>
+      <a href="#model">Model</a>
+      <a class="btn btn-primary btn-sm" href="Echo-Seven-3D.html"><i class="fa-solid fa-plane-departure" aria-hidden="true"></i> Play</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Antarctic expedition · Flight record 07</p>
+        <h1>ECHO <span class="slash">//</span> <span class="outline">SEVEN</span></h1>
+        <p class="lede"><strong>Polar Base is quiet.</strong> A voice waits inside the static. Fly the Echo Seven twin-engine aircraft out of the ice, tune the cockpit receiver, and follow the signal through a gap that should not be there.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="Echo-Seven-3D.html"><i class="fa-solid fa-play" aria-hidden="true"></i> Launch the expedition</a>
+          <a class="btn btn-ghost" href="#model"><i class="fa-solid fa-microchip" aria-hidden="true"></i> Built with GPT-6.3 Astra</a>
+        </div>
+        <div class="actions" style="margin-bottom:0;gap:10px">
+          <span class="chip"><i class="fa-solid fa-cube" aria-hidden="true"></i> <b>Single file</b> · Three.js inlined</span>
+          <span class="chip"><i class="fa-solid fa-wifi" aria-hidden="true"></i> <b>Offline</b> · No install</span>
+          <span class="chip"><i class="fa-solid fa-gamepad" aria-hidden="true"></i> <b>Keyboard, gamepad, touch</b></span>
+        </div>
+      </div>
+
+      <aside class="hud reveal" aria-label="Flight record summary">
+        <div class="hud-top"><span>Flight record 07</span><span>Polar Survey</span></div>
+        <h2>Your orders</h2>
+        <p>Eight chapters, one course. Photos, discoveries and course records stay in your flight log.</p>
+        <ol class="chapters">
+          <li><span class="num">01</span> Across the ice <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+          <li><span class="num">02</span> The signal <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+          <li><span class="num">03</span> Beyond the pass <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+          <li><span class="num">04</span> The last herd <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+          <li><span class="num">05</span> In formation <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+          <li><span class="num">06</span> The high city <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+          <li><span class="num">07</span> The echo <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+          <li><span class="num">08</span> Under orders <i class="fa-solid fa-minus tick" aria-hidden="true"></i></li>
+        </ol>
+        <div class="hud-foot"><span>ECHO SEVEN · 28.4 M</span><span>RADIO OPERATOR: ELLIS BELL</span></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="flight">
+    <div class="wrap two-col reveal">
+      <div class="copy">
+        <p class="eyebrow">The flight</p>
+        <h2 class="title">A legend, rebuilt as a <em>flight you can steer</em>.</h2>
+        <p>Echo Seven is a 3D browser game built around the legend of Rear Admiral Richard E. Byrd's missing diary. You fly out of Polar Base with radio operator Ellis Bell to fill a gap on the polar survey chart. Somewhere in that gap, a voice is already calling.</p>
+        <p>Cross the pass and the instruments stop agreeing with the sky. Compasses drift. The cold gives way to warm air, green valleys and a herd that should be extinct. Then the glowing discs arrive, and the flight becomes an escort to the city they call Agartha.</p>
+        <p>Every scene, aircraft, texture and voice line is packed into one HTML file. Open it in a browser and fly.</p>
+        <div class="callout"><strong>A work of fiction.</strong> Admiral Byrd was a real polar explorer. The "missing diary" account is a work of fiction popularised in the 1960s and 1970s. This game is an interactive story, not a historical record.</div>
+      </div>
+      <div>
+        <dl class="facts">
+          <div><dt>Setting</dt><dd><b>Antarctica</b>, inspired by Operation Highjump, 1947</dd></div>
+          <div><dt>Your role</dt><dd><b>Pilot</b> of the Echo Seven twin-engine aircraft, with Ellis Bell on the radio</dd></div>
+          <div><dt>Form</dt><dd><b>First-person 3D game</b> in one self-contained HTML file</dd></div>
+          <div><dt>Chapters</dt><dd><b>Eight</b>, from Across the ice to Under orders</dd></div>
+          <div><dt>Flight log</dt><dd><b>Photos, discoveries and course records</b>, saved in this browser only</dd></div>
+          <div><dt>Runtime</dt><dd><b>WebGL 2</b> browser. No install, no build, no account</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="log">
+    <div class="wrap reveal">
+      <p class="eyebrow">The log</p>
+      <h2 class="title">What you do <em>out there</em></h2>
+      <div class="features">
+        <article class="feature">
+          <span class="no">01 / FLY</span>
+          <h3><i class="fa-solid fa-plane" aria-hidden="true"></i> Take the controls</h3>
+          <p>Steer from the cockpit or an outside camera. Manage power, bring the gear down, land at survey sites and step out on foot.</p>
+        </article>
+        <article class="feature">
+          <span class="no">02 / LISTEN</span>
+          <h3><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> Tune the receiver</h3>
+          <p>Open the shortwave receiver and tune the dial. Hold a voice in the static, pause on the strongest signal, and answer it.</p>
+        </article>
+        <article class="feature">
+          <span class="no">03 / CROSS</span>
+          <h3><i class="fa-solid fa-temperature-half" aria-hidden="true"></i> Enter the anomaly</h3>
+          <p>The compass spins. The temperature climbs. Ice becomes green valleys, rivers and mountains, and the chart you trust stops matching the ground.</p>
+        </article>
+        <article class="feature">
+          <span class="no">04 / WITNESS</span>
+          <h3><i class="fa-solid fa-camera" aria-hidden="true"></i> Document what you find</h3>
+          <p>Raise the lens and photograph the last herd. Write survey notes. Each discovery goes into your flight record.</p>
+        </article>
+        <article class="feature">
+          <span class="no">05 / ESCORT</span>
+          <h3><i class="fa-solid fa-circle-notch" aria-hidden="true"></i> Fly the formation</h3>
+          <p>Glowing discs take station beside the aircraft. Follow their signal and hold formation on the way to the high city.</p>
+        </article>
+        <article class="feature">
+          <span class="no">06 / DECIDE</span>
+          <h3><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Carry it home</h3>
+          <p>In High Agartha you hear the warning. Back over the ice, Command has its own orders. What the record says is up to you.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="controls">
+    <div class="wrap reveal">
+      <p class="eyebrow">Controls</p>
+      <h2 class="title">Take off in <em>one minute</em></h2>
+      <div class="two-col" style="gap:clamp(24px,4vw,56px);align-items:start">
+        <table class="controls">
+          <caption>Keyboard</caption>
+          <thead><tr><th scope="col">Action</th><th scope="col">Input</th></tr></thead>
+          <tbody>
+            <tr><td>Fly / steer</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys</td></tr>
+            <tr><td>Power up / down</td><td><kbd>Shift</kbd> adds power, <kbd>Q</kbd> reduces power</td></tr>
+            <tr><td>Look around</td><td>Drag, or double-click for free mouse look</td></tr>
+            <tr><td>Tune the radio</td><td><kbd>A</kbd> / <kbd>D</kbd>, or drag the dial</td></tr>
+            <tr><td>Walk / run</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Shift</kbd> on foot</td></tr>
+            <tr><td>Interact / board</td><td><kbd>E</kbd></td></tr>
+            <tr><td>Reply / select</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td></tr>
+            <tr><td>Take a photo</td><td><kbd>P</kbd></td></tr>
+            <tr><td>Lower the lens</td><td><kbd>L</kbd></td></tr>
+            <tr><td>Repeat the escort signal</td><td><kbd>R</kbd></td></tr>
+            <tr><td>Pause / close</td><td><kbd>Esc</kbd></td></tr>
+          </tbody>
+        </table>
+        <div>
+          <p class="eyebrow" style="margin-bottom:14px">Also supported</p>
+          <div class="more-controls">
+            <p><b>Gamepad.</b> Left stick steers, right stick looks, triggers change power. <kbd>A</kbd> interacts, <kbd>B</kbd> brakes, <kbd>Y</kbd> changes view, <kbd>X</kbd> raises the lens. Press the right stick to take a photo. D-pad selects options; Down works the gear. Start pauses.</p>
+            <p><b>Touchscreen.</b> Steer with the left stick and drag the scenery to look. Use the on-screen controls to interact, change speed and operate the camera.</p>
+            <p><b>In-game guide.</b> Pause at any time to reopen the full controls and settings, including quality and camera options.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="model">
+    <div class="wrap reveal">
+      <p class="eyebrow">Model</p>
+      <h2 class="title">Built with <em>GPT-6.3 Astra</em> in Persistent mode</h2>
+      <div class="model-grid">
+        <div class="copy">
+          <p>Echo Seven was built with <strong>GPT-6.3 Astra</strong> running in <strong>Persistent mode</strong> — the setting the project owner calls <em>Ultra Persistent</em>. OpenAI's official name is Persistent mode in Codex and persistent reasoning in the Responses API. It is a working mode for the same model, not a different model.</p>
+          <p>In this mode Astra works on one request for much longer than a normal turn. It checks its own progress, tests an approach, and tries another when the check fails. OpenAI documents up to 24 hours of work on a single request in the API. That fits a game: tune the flight, render a scene, play it again, and refine.</p>
+          <p>The site and its design notes were written in the same session. The full source and design system live in the repository.</p>
+          <div class="note">Reality check: the model is real and documented by OpenAI. "Ultra Persistent" is not an OpenAI product name. Use <a href="https://developers.openai.com/codex/whats-new/gpt-63-astra" target="_blank" rel="noopener">Persistent mode</a> when you look it up.</div>
+        </div>
+        <aside class="model-card" aria-label="GPT-6.3 Astra model facts">
+          <p class="eyebrow">Model card</p>
+          <h3 style="font-family:var(--display);font-size:1.5rem;font-weight:700;margin:0 0 4px;color:var(--bright)">GPT-6.3 Astra</h3>
+          <span class="id">gpt-6.3-astra</span>
+          <div class="stats">
+            <div class="stat"><span class="k">Context window</span><span class="v">1,050,000</span></div>
+            <div class="stat"><span class="k">Max output</span><span class="v">128,000</span></div>
+            <div class="stat"><span class="k">Knowledge cutoff</span><span class="v">May 18, 2026</span></div>
+            <div class="stat"><span class="k">Released</span><span class="v">Dec 11, 2026</span></div>
+            <div class="stat"><span class="k">Input</span><span class="v">Text, image, audio</span></div>
+            <div class="stat"><span class="k">Output</span><span class="v">Text</span></div>
+          </div>
+          <p style="margin:0 0 12px;font-size:.95rem"><span class="tag">Persistent</span> One request can run for hours; up to 24 hours in the API beta. Reasoning effort is left unset in this mode.</p>
+          <p class="src">
+            Sources, read 2026-12-15:<br>
+            <a href="https://openai.com/index/introducing-gpt-6-3-astra" target="_blank" rel="noopener">openai.com — Introducing GPT-6.3 Astra</a><br>
+            <a href="https://developers.openai.com/api/docs/models/gpt-6.3-astra" target="_blank" rel="noopener">developers.openai.com — Model details</a><br>
+            <a href="https://developers.openai.com/api/docs/guides/persistent-reasoning" target="_blank" rel="noopener">developers.openai.com — Persistent reasoning</a>
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <p><strong style="color:var(--bright)">Echo Seven</strong> is an independent interactive fiction. Built with GPT-6.3 Astra in Persistent mode. Design follows the Savant ecosystem standard.</p>
+      <p style="margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase">Original 3D scene · Three.js (MIT) · Poly Haven (CC0) · Voices: Kokoro and Kyutai Pocket TTS</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="Echo-Seven-3D.html">Play</a>
+      <a href=".superdesign/design-system.md">Design system</a>
+      <a href="https://github.com/thatsavant/echo-seven" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var items = document.querySelectorAll('.reveal');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  items.forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>
