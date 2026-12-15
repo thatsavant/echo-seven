@@ -2,7 +2,7 @@
 <!-- markdownlint-disable MD033 -->
 <div align="center">
 
-<img src="public/images/banner.svg" alt="Echo Seven — a single-file 3D Antarctic expedition game" width="850" />
+<img src="assets/banner.svg" alt="Echo Seven — a single-file 3D Antarctic expedition game" width="850" />
 
 **A single-file 3D expedition into the legend of Admiral Byrd's missing diary.**
 
@@ -44,7 +44,7 @@ is `Echo-Seven-3D.html`. Both are static files.
 ```text
 Echo-Seven-3D.html   the game — one self-contained file, 26 MB
 index.html           branded landing page and game overview
-public/images/       README banner (SVG)
+assets/              README banner (SVG)
 .superdesign/        brand reference and design system
 vercel.json          static hosting headers for Vercel
 ```
@@ -230,5 +230,5 @@ Or import the repo in the Vercel dashboard:
   Edinburgh ([doi.org/10.7488/ds/2645](https://doi.org/10.7488/ds/2645)), used
   under CC BY 4.0; the readings were edited and mixed for the game.
 - **Design standard** — [thatsavant/savant-gateway](https://github.com/thatsavant/savant-gateway).
-- **Banner** — `public/images/banner.svg`, drawn for this repo in the Savant
+- **Banner** — `assets/banner.svg`, drawn for this repo in the Savant
   palette.
